@@ -13,47 +13,28 @@ public class CustomerExercise {
 
     static Optional<String> getCustomerName(String name) {
         Optional<Customer> optionalCustomer = findCustomerByName(name);
-        if (optionalCustomer.isPresent()) {
-            return Optional.of(optionalCustomer.get().name());
-        }
-        return Optional.empty();
+        return optionalCustomer.map(Customer::name);
     }
 
     static Optional<Customer> findAdultCustomer(String name) {
         Optional<Customer> optionalCustomer = findCustomerByName(name);
-
-        if (optionalCustomer.isPresent()) {
-            if (optionalCustomer.get().age() >= 18) {
-                return optionalCustomer;
-            }
-        }
-        return Optional.empty();
+        return optionalCustomer.filter(customer -> customer.age() >= 18);
     }
 
     static Optional<String> getCustomerEmail(String name) {
         Optional<Customer> optionalCustomer = findCustomerByName(name);
-
-        if (optionalCustomer.isPresent()) {
-            Optional<Contact> contact = optionalCustomer.get().contact();
-            if (contact.isPresent()) {
-                Optional<String> email = contact.get().email();
-                if (email.isPresent()) {
-                    return email;
-                }
-            }
-        }
-        return Optional.empty();
+        return findCustomerByName(name)
+                .flatMap(Customer::contact)
+                .flatMap(Contact::email);
     }
 
     static void printGreeting(String name) {
         Optional<Customer> optionalCustomer = findCustomerByName(name);
-        if (optionalCustomer.isPresent()) {
-            Customer customer = optionalCustomer.get();
-            String customerName = customer.name();
-            System.out.printf("Hello, %s!%n", customerName);
-        } else {
-            System.out.println("Hello, guest!");
-        }
+        optionalCustomer
+                .map(Customer::name)
+                .ifPresentOrElse(
+                        customerName -> System.out.printf("Hello, %s!%n", customerName),
+                        () -> System.out.println("Hello, guest!"));
     }
 
     public static void main(String[] args) {
