@@ -12,6 +12,7 @@
       <sourceFolder url="file://$MODULE_DIR$/07 - Lambda Expressions/ratti_edoardo" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/08 - Streams - Part 1/ratti_edoardo" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/09 - Optional/ratti_edoardo" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/10 - Streams - Part 2/ratti_edoardo" isTestSource="false" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
