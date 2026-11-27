@@ -1,6 +1,7 @@
 package classroom10.population;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Population {
 
@@ -47,7 +48,7 @@ public class Population {
 
     public static void main(String[] args) {
         final List<Person> people = List.of(
-                new Person(1, "John", 25, "New York", List.of("Reading", "Swimming")),
+                new Person(1, "John", 16, "New York", List.of("Reading", "Swimming")),
                 new Person(2, "Jane", 30, "Los Angeles", List.of("Cooking", "Cycling")),
                 new Person(3, "Tom", 40, "New York", List.of("Swimming", "Running")),
                 new Person(4, "Emily", 35, "Chicago", List.of("Reading", "Running")),
@@ -59,6 +60,13 @@ public class Population {
         // region Part A
 
         // Get a list of unique hobbies
+        List<String> hobbies1 = people.stream()
+                //.map(person -> person.getHobbies().stream())
+                .map(Person::getHobbies)
+                .flatMap(List::stream)
+                .distinct()
+                .peek(System.out::println)
+                .toList();
         List<String> hobbies = new ArrayList<>();
         for (Person person : people) {
             for (String hobby : person.getHobbies()) {
@@ -68,15 +76,20 @@ public class Population {
             }
         }
         System.out.println("\nHobbies: " + hobbies);
-
+        int totalAgeStream = people.stream().mapToInt(Person::getAge).sum();
         // Total age
         int totalAge = 0;
         for (Person person : people) {
             totalAge += person.getAge();
         }
         System.out.println("\nTotal ages: " + totalAge);
+        System.out.println("\nTotal ages: " + totalAgeStream);
 
         // People by city
+        people.stream()
+                .collect(Collectors.groupingBy(Person::getCity))
+                .forEach((city, person) -> System.out.println(city + ": " + person));
+        System.out.println();
         Map<String, List<Person>> peopleByCity = new HashMap<>();
         for (Person person : people) {
             final String city = person.getCity();
@@ -91,7 +104,14 @@ public class Population {
         });
 
         // Get the Oldest person's age in city or -1
-        final String city = "Miami"; // TODO change to Chicago
+
+        final String city = "Chicago"; // TODO change to Chicago // Was Miami
+        int oldestAgeInCityStream =  people.stream()
+                .filter(person -> city.equalsIgnoreCase(person.getCity()))
+                .mapToInt(Person::getAge)
+                .max()
+                .orElse(-1);
+
         int oldestAgeInCity = -1;   // default if no match found
         for (Person person : people) {
             if (city.equalsIgnoreCase(person.getCity())) {
@@ -101,6 +121,7 @@ public class Population {
             }
         }
         System.out.println("\nOldest person's age in " + city + ": " + oldestAgeInCity);
+        System.out.println("\nOldest person's age in " + city + ": " + oldestAgeInCityStream);
 
         // endregion
 
@@ -120,6 +141,13 @@ public class Population {
         } else {
             System.out.println("No chess players found");
         }
+        people.stream()
+                .filter(person -> person.getHobbies().contains("Chess"))
+                .findFirst()
+                .ifPresentOrElse(
+                        chess -> System.out.println("Found chess player: " + chess.getName()),
+                        () -> System.out.println("No chess players found"));
+
 
         // Number of people older than 30
         long olderThan30 = 0;
@@ -128,6 +156,10 @@ public class Population {
                 olderThan30++;
             }
         }
+        System.out.println("\nNumber of people older than 30: " +
+                people.stream()
+                    .filter(person -> person.getAge() > 30)
+                            .count());
         System.out.println("\nNumber of people older than 30: " + olderThan30);
 
         // Print people, ordered from the youngest to the oldest, and alphabetically
@@ -138,6 +170,11 @@ public class Population {
         for (Person person : sortedPeople) {
             System.out.println(person);
         }
+        System.out.println();
+        people.stream()
+                .sorted(Comparator.comparing(Person::getAge)
+                .thenComparing(Person::getName))
+                .forEach(System.out::println);
 
         // Print 2nd and 3rd youngest person
         System.out.println("\n2nd and 3rd youngest person");
@@ -150,6 +187,12 @@ public class Population {
             }
             count++;
         }
+        people.stream()
+                .sorted(Comparator.comparing(Person::getAge)
+                .thenComparing(Person::getName))
+                .skip(2)
+                .limit(2)
+                .forEach(System.out::println);
 
         // Check no minors
         boolean noMinor = true;
@@ -160,7 +203,8 @@ public class Population {
             }
         }
         System.out.println("\nNo minors? " + noMinor);
-
+        System.out.println("\nNo minors? " + people.stream()
+                .map(Person::getAge).noneMatch(age -> age < 18));
         // endregion
     }
 }
