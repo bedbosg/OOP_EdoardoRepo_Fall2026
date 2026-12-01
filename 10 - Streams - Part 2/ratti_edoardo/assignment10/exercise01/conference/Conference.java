@@ -1,6 +1,7 @@
 package assignment10.exercise01.conference;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Conference {
     public static void main(String[] args) {
@@ -28,6 +29,10 @@ public class Conference {
                 allTalks.add(talk);
             }
         }
+        List<Talk> allTalksStream = tracks.stream()
+                .map(Track::getTalks)
+                .flatMap(List::stream)
+                .toList();
 
         // Titles of all talks
         List<String> titles = new ArrayList<>();
@@ -36,14 +41,23 @@ public class Conference {
                 titles.add(talk.getTitle());
             }
         }
+        List<String> titleStream = tracks.stream()
+                .map(Track::getTalks)
+                .flatMap(List::stream)
+                .map(Talk::getTitle)
+                .toList();
         System.out.println("\nTitles: " + titles);
+        System.out.println("\nTitles Streams: " + titleStream);
 
         // Total number of free seats
         int totalFreeSeats = 0;
         for (Talk talk : allTalks) {
             totalFreeSeats += talk.getFreeSeats();
         }
+        int totalFreeSeatsStream = allTalks.stream()
+                .mapToInt(Talk::getFreeSeats).sum();
         System.out.println("\nTotal free seats: " + totalFreeSeats);
+        System.out.println("\nTotal free seats stream: " + totalFreeSeatsStream);
 
         // Titles of the talks with a given tag
         final String tag = "Java";
@@ -55,7 +69,12 @@ public class Conference {
                 }
             }
         }
+        List<String> taggedTitlesStream = allTalksStream.stream()
+                .filter(talk -> talk.getTags().contains(tag))
+                .map(Talk::getTitle)
+                .toList();
         System.out.println("\nTalks tagged " + tag + ": " + taggedTitles);
+        System.out.println("\nTalks tagged stream " + tag + ": " + taggedTitlesStream);
 
         // All speakers, without duplicates and in alphabetical order
         List<String> speakers = new ArrayList<>();
@@ -68,22 +87,34 @@ public class Conference {
                 }
             }
         }
+        List<String> speakersStream = allTalksStream.stream()
+                .map(Talk::getSpeakers)
+                .flatMap(List::stream)
+                .sorted()
+                .distinct()
+                .toList();
         Collections.sort(speakers);
         System.out.println("\nSpeakers: " + speakers);
+        System.out.println("\nSpeakers stream: " + speakersStream);
 
         // Talks grouped by room
         Map<String, List<Talk>> talksByRoom = new HashMap<>();
         for (Talk talk : allTalks) {
             talksByRoom.computeIfAbsent(talk.getRoom(), room -> new ArrayList<>()).add(talk);
         }
+        Map<String, List<Talk>> talksByRoomStream = allTalksStream.stream().collect(Collectors.groupingBy(Talk::getRoom));
         System.out.println("\nTalks by room: " + talksByRoom);
+        System.out.println("\nTalks by room stream: " + talksByRoomStream);
 
         // Number of talks per room
         Map<String, Long> talksPerRoom = new HashMap<>();
         for (Talk talk : allTalks) {
             talksPerRoom.merge(talk.getRoom(), 1L, Long::sum);
         }
+        Map<String, Long> talksPerRoomStream = allTalksStream.stream()
+                .collect(Collectors.groupingBy(Talk::getRoom, Collectors.counting()));
         System.out.println("\nTalks per room: " + talksPerRoom);
+        System.out.println("\nTalks per room stream: " + talksPerRoomStream);
 
         // Talks split into full talks (no free seats) and talks with free seats
         Map<Boolean, List<Talk>> talksByFull = new HashMap<>();
@@ -92,8 +123,11 @@ public class Conference {
         for (Talk talk : allTalks) {
             talksByFull.get(talk.getFreeSeats() == 0).add(talk);
         }
+        Map<Boolean, List<Talk>> talksByFullStream = allTalksStream.stream().collect(Collectors.partitioningBy(talk -> talk.getFreeSeats() == 0));
         System.out.println("\nFull talks: " + talksByFull.get(true));
         System.out.println("Talks with free seats: " + talksByFull.get(false));
+        System.out.println("\nFull talks stream: " + talksByFullStream.get(true));
+        System.out.println("Talks with free seats stream: " + talksByFullStream.get(false));
     }
 
     // Model classes - do not modify
