@@ -1,4 +1,4 @@
-package assignment10.conference;
+package assignment10.exercise01.conference;
 
 import java.util.*;
 
