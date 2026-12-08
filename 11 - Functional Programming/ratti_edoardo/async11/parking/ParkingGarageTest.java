@@ -2,6 +2,8 @@ package async11.parking;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 
 public class ParkingGarageTest {
@@ -9,9 +11,9 @@ public class ParkingGarageTest {
 
         public enum Size {Small, Medium, Large}
 
-        private String id;
-        private boolean occupied;
-        private Size size;
+        private final String id;
+        private final boolean occupied;
+        private final Size size;
 
         public ParkingSpot(String id, Size size, boolean occupied) {
             this.id = id;
@@ -31,12 +33,12 @@ public class ParkingGarageTest {
             return occupied;
         }
 
-        public void setOccupied(boolean occupied) {
-            this.occupied = occupied;
+        public ParkingSpot occupy() {
+            return new ParkingSpot(id, size, true);
         }
 
-        public void setSize(Size size) {
-            this.size = size;
+        public ParkingSpot free() {
+            return new ParkingSpot(id, size, false);
         }
 
         @Override
@@ -50,56 +52,42 @@ public class ParkingGarageTest {
         private List<ParkingSpot> spots;
 
         public ParkingGarage(List<ParkingSpot> spots) {
-            this.spots = spots;
+            this.spots = List.copyOf(spots);
         }
 
         public List<ParkingSpot> getSpots() {
-            return spots;
+            return List.copyOf(spots);
         }
 
         public long totalFreeSpots() {
-            long count = 0;
-            for (ParkingSpot spot : spots) {
-                if (!spot.isOccupied()) {
-                    count++;
-                }
-            }
-            return count;
+            return spots.stream()
+                    .filter(parkingSpot -> !parkingSpot.isOccupied())
+                    .count();
         }
 
         public long freeSpotsBySize(ParkingSpot.Size size) {
-            long count = 0;
-            for (ParkingSpot spot : spots) {
-                if (!spot.isOccupied() && spot.getSize() == size) {
-                    count++;
-                }
-            }
-            return count;
+            return spots.stream()
+                    .filter(parkingSpot -> !parkingSpot.isOccupied() && parkingSpot.getSize() == size)
+                    .count();
         }
 
         public Optional<String> firstFreeSpotId(ParkingSpot.Size desiredSize) {
-            for (ParkingSpot spot : spots) {
-                if (!spot.isOccupied() && spot.getSize() == desiredSize) {
-                    return Optional.of(spot.getId());
-                }
-            }
-            return Optional.empty();
+            return spots.stream()
+                    .filter(parkingSpot -> !parkingSpot.isOccupied() && parkingSpot.getSize() == desiredSize)
+                    .map(ParkingSpot::getId)
+                    .findFirst();
         }
 
         public void occupySpot(String spotId) {
-            for (ParkingSpot spot : spots) {
-                if (spot.getId().equals(spotId)) {
-                    spot.setOccupied(true);
-                }
-            }
+            this.spots = spots.stream()
+                    .map(parkingSpot -> parkingSpot.getId().equals(spotId) ? parkingSpot.occupy() : parkingSpot)
+                    .toList();
         }
 
         public void freeSpot(String spotId) {
-            for (ParkingSpot spot : spots) {
-                if (spot.getId().equals(spotId)) {
-                    spot.setOccupied(false);
-                }
-            }
+            this.spots = spots.stream()
+                    .map(parkingSpot -> parkingSpot.getId().equals(spotId) ? parkingSpot.free() : parkingSpot)
+                    .collect(Collectors.toList());
         }
 
         @Override
