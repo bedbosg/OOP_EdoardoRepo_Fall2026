@@ -1,67 +1,53 @@
-package assignment11.train;
+package assignment11.exercise01.train;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 enum WagonClass {
     FIRST, SECOND
 }
 
 class Wagon {
-    private String id;
-    private WagonClass wagonClass;
-    private int seats;
-    private boolean restaurant;
-    private List<Integer> reservedSeats;
+    private final String id;
+    private final WagonClass wagonClass;
+    private final int seats;
+    private final boolean restaurant;
+    private final List<Integer> reservedSeats;
 
     public Wagon(String id, WagonClass wagonClass, int seats, boolean restaurant, List<Integer> reservedSeats) {
         this.id = id;
         this.wagonClass = wagonClass;
         this.seats = seats;
         this.restaurant = restaurant;
-        this.reservedSeats = reservedSeats;
+        this.reservedSeats = List.copyOf(reservedSeats);
     }
-
+    public List<Integer> occupySeat(int seatNumber){
+        List<Integer> updated = new ArrayList<>(reservedSeats);
+        if(!updated.contains(seatNumber) || seatNumber > seats){
+            updated.add(seatNumber);
+        }
+        return updated;
+    }
     public String getId() {
         return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
     }
 
     public WagonClass getWagonClass() {
         return wagonClass;
     }
 
-    public void setWagonClass(WagonClass wagonClass) {
-        this.wagonClass = wagonClass;
-    }
-
     public int getSeats() {
         return seats;
-    }
-
-    public void setSeats(int seats) {
-        this.seats = seats;
     }
 
     public boolean isRestaurant() {
         return restaurant;
     }
-
-    public void setRestaurant(boolean restaurant) {
-        this.restaurant = restaurant;
-    }
-
     public List<Integer> getReservedSeats() {
         return reservedSeats;
-    }
-
-    public void setReservedSeats(List<Integer> reservedSeats) {
-        this.reservedSeats = reservedSeats;
     }
 
     @Override
@@ -76,48 +62,71 @@ class Wagon {
 class Train {
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
-    private String number;
-    private String destination;
-    private LocalDateTime departure;
-    private List<Wagon> wagons;
+    private final String number;
+    private final String destination;
+    private final LocalDateTime departure;
+    private final List<Wagon> wagons;
 
     public Train(String number, String destination, LocalDateTime departure, List<Wagon> wagons) {
         this.number = number;
         this.destination = destination;
         this.departure = departure;
-        this.wagons = wagons;
+        this.wagons = List.copyOf(wagons);
     }
+    public int totalSeats(){
+        return wagons.stream()
+                .mapToInt(Wagon::getSeats)
+                .sum();
+    }
+    public boolean hasRestaurant(){
+        return wagons.stream()
+                .anyMatch(Wagon::isRestaurant);
 
+    }
+    public Optional<Wagon> findWagonWithFreeSeats(WagonClass wagonClass, int freeSeats){
+        return wagons.stream()
+                .filter(wagon -> wagon.getWagonClass().equals(wagonClass))
+                .filter(wagon -> wagon.getSeats() - wagon.getReservedSeats().size() >= freeSeats)
+                .findFirst();
+    }
+    public Train clearReservations(){
+        return new Train(number,destination, departure, wagons.stream()
+                .map(wagon -> new Wagon(
+                        wagon.getId(),
+                        wagon.getWagonClass(),
+                        wagon.getSeats(),
+                        wagon.isRestaurant(),
+                        List.of()))
+                .toList());
+    }
+    public Train reserveSeat(String wagonId, int seatNumber){
+        return new Train(number,destination, departure, wagons.stream()
+                .map(wagon -> new Wagon(
+                        wagon.getId(),
+                        wagon.getWagonClass(),
+                        wagon.getSeats(),
+                        wagon.isRestaurant(),
+                        wagon.getId().equals(wagonId)
+                                ? wagon.occupySeat(seatNumber)
+                                : wagon.getReservedSeats()
+                    )
+                )
+                .toList());
+    }
     public String getNumber() {
         return number;
-    }
-
-    public void setNumber(String number) {
-        this.number = number;
     }
 
     public String getDestination() {
         return destination;
     }
 
-    public void setDestination(String destination) {
-        this.destination = destination;
-    }
-
     public LocalDateTime getDeparture() {
         return departure;
     }
 
-    public void setDeparture(LocalDateTime departure) {
-        this.departure = departure;
-    }
-
     public List<Wagon> getWagons() {
         return wagons;
-    }
-
-    public void setWagons(List<Wagon> wagons) {
-        this.wagons = wagons;
     }
 
     @Override
